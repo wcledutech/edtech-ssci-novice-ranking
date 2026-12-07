@@ -262,7 +262,6 @@
       <button id="tab-quadrant" class="tab-btn active" onclick="switchTab('quadrant')">生态四象限与散点图</button>
       <button id="tab-table" class="tab-btn" onclick="switchTab('table')">27 本完整证据排序总表</button>
       <button id="tab-sandbox" class="tab-btn" onclick="switchTab('sandbox')">自定义权重模拟器</button>
-      <button id="tab-posters" class="tab-btn" onclick="switchTab('posters')">5 张印刷风竖屏表格图</button>
     </nav>
 
     <!-- TAB 1: QUADRANT -->
@@ -429,50 +428,6 @@
       </div>
     </section>
 
-    <!-- TAB 4: 5 EDITORIAL PRINT POSTERS -->
-    <section id="panel-posters" class="hidden space-y-3">
-      <div class="card p-4 btn-row">
-        <span class="text-xs muted">5 张 9:16 竖屏高清学术三线表（2160×3840 px），可直接点击查看大图或右键保存。</span>
-      </div>
-      <div class="posters-grid">
-        <div class="poster-card">
-          <a href="posters/poster_01_top9_novice_friendly.png" target="_blank"><img src="posters/poster_01_top9_novice_friendly.png" alt="表 1/5：第一梯队 TOP 9" loading="lazy" /></a>
-          <div class="poster-meta">
-            <span class="text-xs font-semibold">表 1/5 · 第一梯队前 9 名</span>
-            <a class="dl-link" href="posters/poster_01_top9_novice_friendly.png" download>下载原图</a>
-          </div>
-        </div>
-        <div class="poster-card">
-          <a href="posters/poster_02_mid_and_trap_10_23.png" target="_blank"><img src="posters/poster_02_mid_and_trap_10_23.png" alt="表 2/5：第 10-23 名与跨界空降" loading="lazy" /></a>
-          <div class="poster-meta">
-            <span class="text-xs font-semibold">表 2/5 · 第 10–23 名分布</span>
-            <a class="dl-link" href="posters/poster_02_mid_and_trap_10_23.png" download>下载原图</a>
-          </div>
-        </div>
-        <div class="poster-card">
-          <a href="posters/poster_03_hardest_club_contrast.png" target="_blank"><img src="posters/poster_03_hardest_club_contrast.png" alt="表 3/5：第四梯队与两极对照" loading="lazy" /></a>
-          <div class="poster-meta">
-            <span class="text-xs font-semibold">表 3/5 · 第四梯队与两极对照</span>
-            <a class="dl-link" href="posters/poster_03_hardest_club_contrast.png" download>下载原图</a>
-          </div>
-        </div>
-        <div class="poster-card">
-          <a href="posters/poster_04_volume_vs_mentor_carry.png" target="_blank"><img src="posters/poster_04_volume_vs_mentor_carry.png" alt="表 4/5：录用规模与资深合著" loading="lazy" /></a>
-          <div class="poster-meta">
-            <span class="text-xs font-semibold">表 4/5 · 录用规模与合著效应</span>
-            <a class="dl-link" href="posters/poster_04_volume_vs_mentor_carry.png" download>下载原图</a>
-          </div>
-        </div>
-        <div class="poster-card">
-          <a href="posters/poster_05_quadrants_action_guide.png" target="_blank"><img src="posters/poster_05_quadrants_action_guide.png" alt="表 5/5：四象限归类与投稿参考" loading="lazy" /></a>
-          <div class="poster-meta">
-            <span class="text-xs font-semibold">表 5/5 · 四象限归类与参考</span>
-            <a class="dl-link" href="posters/poster_05_quadrants_action_guide.png" download>下载原图</a>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <footer>
       数据来源：OpenAlex 全量普查（2023–2025，ET&amp;S 采 2020–2022 消歧窗口）· 覆盖 27 本严格 SSCI 期刊 · 完整 JSON 数据位于仓库 <code>data/journal_analysis_27.json</code>
     </footer>
@@ -529,7 +484,7 @@ let sortKey = 'rank';
 let sortAsc = true;
 
 function switchTab(tab) {
-  ['quadrant', 'table', 'sandbox', 'posters'].forEach(t => {
+  ['quadrant', 'table', 'sandbox'].forEach(t => {
     document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
     document.getElementById('tab-' + t).classList.toggle('active', t === tab);
   });
