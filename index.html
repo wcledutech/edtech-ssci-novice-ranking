@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教育技术学 27 本 SSCI 期刊：作者团队 h 指数与新手友好度实证排序</title>
+  <meta name="description" content="基于 OpenAlex 全量实证数据（2023–2025，8,106 篇论文、38,428 篇历史档案与 17,593 位作者），分析 27 本教育技术学 SSCI 期刊的作者团队 h 指数、熟人率与新手友好度排序。" />
+  <style>
+    :root, [data-theme="dark"] {
+      --bg: #0b0c0e;
+      --surface: #121418;
+      --surface-2: #0e1014;
+      --border: #242832;
+      --border-soft: #1d2028;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-fg: #ffffff;
+      --secondary: #1e222b;
+      --secondary-fg: #cbd5e1;
+      --success: #22c55e;
+      --chart-1: #3b82f6;
+      --warning: #f59e0b;
+      --error: #ef4444;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-soft: #eef2f6;
+      --fg: #0f172a;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-fg: #ffffff;
+      --secondary: #e2e8f0;
+      --secondary-fg: #334155;
+      --success: #16a34a;
+      --chart-1: #2563eb;
+      --warning: #d97706;
+      --error: #dc2626;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .container { max-width: 1240px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    @media (min-width: 640px) { .container { padding: 24px; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .p-4 { padding: 16px; }
+    .p-5 { padding: 20px; }
+    .space-y-3 > * + * { margin-top: 12px; }
+    .space-y-4 > * + * { margin-top: 16px; }
+    .space-y-2 > * + * { margin-top: 8px; }
+    .space-y-1 > * + * { margin-top: 4px; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-variant-numeric: tabular-nums; }
+    .muted { color: var(--muted); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-base { font-size: 16px; }
+    .text-lg { font-size: 18px; }
+    .font-medium { font-weight: 500; }
+    .font-semibold { font-weight: 600; }
+    .font-bold { font-weight: 700; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Header */
+    .header-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 999px;
+      background: var(--secondary); color: var(--secondary-fg);
+    }
+    .h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.015em; margin-top: 8px; line-height: 1.3; }
+    @media (min-width: 640px) { .h1 { font-size: 22px; } }
+    .theme-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px;
+      background: var(--secondary); color: var(--fg); border: 1px solid var(--border);
+      cursor: pointer; white-space: nowrap;
+    }
+    .theme-btn:hover { border-color: var(--primary); }
+
+    /* KPI grid */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      padding-top: 14px; margin-top: 14px; border-top: 1px solid var(--border-soft);
+    }
+    @media (min-width: 768px) { .kpi-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .kpi-box {
+      background: var(--surface-2); border: 1px solid var(--border-soft);
+      border-radius: 9px; padding: 10px 12px;
+    }
+    .kpi-box.span-full { grid-column: span 2; }
+    @media (min-width: 768px) { .kpi-box.span-full { grid-column: span 1; } }
+    .kpi-val { font-size: 18px; font-weight: 700; margin: 2px 0; }
+
+    /* Tabs */
+    .tabs {
+      display: flex; align-items: center; gap: 20px;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto; white-space: nowrap; padding: 0 4px;
+    }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 0 2px 10px 2px; font-size: 14px; color: var(--muted);
+      cursor: pointer; transition: color 0.15s;
+    }
+    .tab-btn:hover { color: var(--fg); }
+    .tab-btn.active { border-bottom-color: var(--primary); color: var(--fg); font-weight: 600; }
+
+    /* Layouts */
+    .main-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1024px) { .main-grid { grid-template-columns: 2fr 1fr; } }
+    .quad-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .quad-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .quad-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .sandbox-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 1024px) { .sandbox-grid { grid-template-columns: 1fr 2fr; } }
+    .posters-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 640px) { .posters-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (min-width: 1024px) { .posters-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+    /* Controls */
+    .btn-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .btn-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .pill-btn {
+      font-size: 12px; padding: 6px 11px; border-radius: 8px; border: none; cursor: pointer;
+      background: var(--secondary); color: var(--secondary-fg); font-weight: 500;
+    }
+    .pill-btn.active { background: var(--primary); color: var(--primary-fg); font-weight: 600; }
+    .input, .select {
+      font-size: 12px; background: var(--surface-2); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px;
+      outline: none;
+    }
+    .input:focus, .select:focus { border-color: var(--primary); }
+
+    /* SVG chart */
+    .scroll-x { width: 100%; overflow-x: auto; }
+    #scatter-svg { width: 100%; min-width: 540px; height: auto; display: block; }
+    #scatter-svg text { font-size: 12px; }
+    .legend {
+      display: flex; flex-wrap: wrap; gap: 12px 18px;
+      padding-top: 10px; border-top: 1px solid var(--border-soft);
+      font-size: 12px; color: var(--muted);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 11px; height: 11px; border-radius: 999px; display: inline-block; }
+
+    /* Detail card */
+    .stat-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .mini-box {
+      background: var(--surface-2); border: 1px solid var(--border-soft);
+      border-radius: 8px; padding: 8px 10px;
+    }
+    .stack-bar {
+      width: 100%; height: 11px; border-radius: 999px; overflow: hidden;
+      display: flex; background: var(--surface-2); border: 1px solid var(--border-soft);
+    }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; text-align: left; font-size: 12px; }
+    thead tr { background: var(--surface-2); border-bottom: 1px solid var(--border); color: var(--muted); }
+    th, td { padding: 10px; white-space: nowrap; }
+    th.sort { cursor: pointer; user-select: none; }
+    th.sort:hover { color: var(--primary); }
+    .tr { text-align: right; }
+    tbody tr { border-bottom: 1px solid var(--border-soft); cursor: pointer; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--surface-2); }
+
+    /* Sandbox */
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .bar-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+    .bar-bg {
+      flex: 1; height: 15px; background: var(--surface-2);
+      border: 1px solid var(--border-soft); border-radius: 4px; overflow: hidden;
+    }
+
+    /* Posters */
+    .poster-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
+    }
+    .poster-card img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--border); }
+    .poster-meta { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dl-link {
+      font-size: 12px; font-weight: 600; color: var(--primary); text-decoration: none;
+      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+    }
+    .dl-link:hover { border-color: var(--primary); }
+
+    footer {
+      text-align: center; font-size: 12px; color: var(--muted);
+      padding: 12px 0 8px; border-top: 1px solid var(--border-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="card p-5">
+      <div class="header-top">
+        <div style="min-width:0; flex:1;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <span class="badge">OpenAlex 全量实证 · 2023–2025</span>
+            <span class="text-xs muted">27 本严格 SSCI 期刊</span>
+          </div>
+          <h1 class="h1">教育技术学 27 本 SSCI 期刊：作者团队 h 指数与新手友好度实证排序</h1>
+          <p class="text-sm muted" style="margin-top:6px;">
+            复现并拓展“团队最高 h 指数 + 熟人复发率”分析框架，覆盖 8,106 篇有效论文、38,428 篇历史档案与 17,593 位作者（h 指数匹配率 100%）。
+          </p>
+        </div>
+        <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">切换浅色主题</button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="text-xs muted">分析样本</div>
+          <div class="kpi-val tabular">8,106 篇</div>
+          <div class="text-xs muted">27 本 SSCI（3 年）</div>
+        </div>
+        <div class="kpi-box">
+          <div class="text-xs muted">纯新人团队 (h≤5)</div>
+          <div class="kpi-val tabular">515 篇</div>
+          <div class="text-xs muted">总占比 6.4%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="text-xs muted">最友好榜首</div>
+          <div class="kpi-val tabular" style="color: var(--success)">IETI (97.6)</div>
+          <div class="text-xs muted">h≤5 占 14.7% · 53 篇</div>
+        </div>
+        <div class="kpi-box">
+          <div class="text-xs muted">实战坑位前三</div>
+          <div class="kpi-val tabular">57.7%</div>
+          <div class="text-xs muted">EAIT+ILE+IETI 占 297 篇</div>
+        </div>
+        <div class="kpi-box span-full">
+          <div class="text-xs muted">排名稳健性</div>
+          <div class="kpi-val tabular">ρ = 0.94–0.96</div>
+          <div class="text-xs muted">单指标 Spearman 校验</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="tabs">
+      <button id="tab-quadrant" class="tab-btn active" onclick="switchTab('quadrant')">生态四象限与散点图</button>
+      <button id="tab-table" class="tab-btn" onclick="switchTab('table')">27 本完整证据排序总表</button>
+      <button id="tab-sandbox" class="tab-btn" onclick="switchTab('sandbox')">自定义权重模拟器</button>
+      <button id="tab-posters" class="tab-btn" onclick="switchTab('posters')">5 张印刷风竖屏表格图</button>
+    </nav>
+
+    <!-- TAB 1: QUADRANT -->
+    <section id="panel-quadrant" class="space-y-4">
+      <div class="main-grid">
+        <div class="card p-4 space-y-3" style="min-width:0;">
+          <div class="btn-row">
+            <div class="btn-group">
+              <button id="view-eco" class="pill-btn active" onclick="setScatterView('eco')">视图 A：大牛占比 vs 熟人率</button>
+              <button id="view-vol" class="pill-btn" onclick="setScatterView('vol')">视图 B：纯新人占比 vs 绝对篇数</button>
+              <button id="view-carry" class="pill-btn" onclick="setScatterView('carry')">视图 C：一作新手 vs 团队纯新人</button>
+            </div>
+            <span class="text-xs muted">点击任意气泡查看详情 · 气泡大小 = 发文量 N</span>
+          </div>
+          <p id="scatter-desc" class="text-xs muted"></p>
+          <div class="scroll-x">
+            <svg id="scatter-svg" viewBox="0 0 720 460"></svg>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot" style="background:var(--success)"></span>第一梯队：新手友好 (1–9)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--chart-1)"></span>第二梯队：温和竞争 (10–14)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--warning)"></span>第三梯队：高门槛/大牛空降 (15–23)</span>
+            <span class="legend-item"><span class="dot" style="background:var(--error)"></span>第四梯队：大牛熟人俱乐部 (24–27)</span>
+          </div>
+        </div>
+
+        <div class="card p-4 space-y-3" style="min-width:0;">
+          <div class="btn-row">
+            <span class="text-xs font-medium muted">期刊深度档案</span>
+            <select id="detail-select" class="select" style="max-width:190px;" onchange="selectJournal(this.value)"></select>
+          </div>
+          <div id="detail-card" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <div class="quad-grid">
+        <div class="card p-4 space-y-1">
+          <div class="text-xs font-semibold" style="color:var(--success)">左下 · 低门槛开放蓝海</div>
+          <div class="text-xs muted">大牛占比 &lt;38% 且熟人率 ≤47%。纯新人独立团队最容易切入：<b style="color:var(--fg)">IETI、TPE、LL&amp;T、IJTDE、LMT、IRRODL、ILE、EAIT、DE</b>。</div>
+        </div>
+        <div class="card p-4 space-y-1">
+          <div class="text-xs font-semibold" style="color:var(--chart-1)">右下 · 垂直小圈子温和池</div>
+          <div class="text-xs muted">老作者回头率 &gt;47%，但大牛占比 &lt;38%，外语技术细分主题契合即可突围：<b style="color:var(--fg)">ReCALL、CALL</b>。</div>
+        </div>
+        <div class="card p-4 space-y-1">
+          <div class="text-xs font-semibold" style="color:var(--warning)">左上 · 跨界大牛空降场</div>
+          <div class="text-xs muted">熟人率看似不高（≤47%），但大牛占比 ≥38%，纯新人易误判：<b style="color:var(--fg)">JRTE、AJET、JCHE、IHE、ETHE、IEEE TLT</b>。</div>
+        </div>
+        <div class="card p-4 space-y-1">
+          <div class="text-xs font-semibold" style="color:var(--error)">右上 · 双高大牛俱乐部</div>
+          <div class="text-xs muted">大牛占比 ≥38% 且熟人率 &gt;47%，建议有资深合作者共同署名：<b style="color:var(--fg)">JECR、JOST、JLS、JCAL、IS、ETR&amp;D、ijCSCL、ET&amp;S、BJET、C&amp;E</b>。</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TABLE -->
+    <section id="panel-table" class="hidden space-y-3">
+      <div class="card p-4 btn-row">
+        <div class="btn-group">
+          <input id="search-input" class="input" style="width:190px;" type="text" placeholder="搜索期刊简称或全称..." oninput="renderTable()" />
+          <select id="group-filter" class="select" onchange="renderTable()">
+            <option value="ALL">全部 4 大子领域 (27)</option>
+            <option value="综合核心旗舰">综合核心旗舰 (10)</option>
+            <option value="在线/远程与高教技术">在线/远程与高教技术 (6)</option>
+            <option value="学习科学/教学设计/教学法">学习科学/教学设计/教学法 (4)</option>
+            <option value="技术工程/媒介与学科交叉">技术工程/媒介与学科交叉 (7)</option>
+          </select>
+          <select id="tier-filter" class="select" onchange="renderTable()">
+            <option value="ALL">全部梯队</option>
+            <option value="T1">第一梯队：新手友好 (1–9)</option>
+            <option value="T2">第二梯队：温和竞争 (10–14)</option>
+            <option value="T3">第三梯队：高门槛/空降 (15–23)</option>
+            <option value="T4">第四梯队：大牛俱乐部 (24–27)</option>
+          </select>
+        </div>
+        <span class="text-xs muted">点击任意表头可切换升/降序 · 点击行跳转期刊档案</span>
+      </div>
+
+      <div class="card" style="overflow:hidden;">
+        <div class="scroll-x">
+          <table>
+            <thead>
+              <tr>
+                <th class="sort" onclick="sortTable('rank')">排名 <span id="sort-rank"></span></th>
+                <th>期刊</th>
+                <th class="sort tr" onclick="sortTable('nfi_score')">友好度分 <span id="sort-nfi_score"></span></th>
+                <th class="sort tr" onclick="sortTable('N')">样本 N <span id="sort-N"></span></th>
+                <th class="sort tr" onclick="sortTable('pct_max_le5')">纯新人 h≤5 <span id="sort-pct_max_le5"></span></th>
+                <th class="sort tr" onclick="sortTable('cnt_max_le5')">h≤5 篇数 <span id="sort-cnt_max_le5"></span></th>
+                <th class="sort tr" onclick="sortTable('pct_max_le10')">中低 h≤10 <span id="sort-pct_max_le10"></span></th>
+                <th class="sort tr" onclick="sortTable('pct_max_ge30')">大牛 h≥30 <span id="sort-pct_max_ge30"></span></th>
+                <th class="sort tr" onclick="sortTable('max_h_median')">中位最高 h <span id="sort-max_h_median"></span></th>
+                <th class="sort tr" onclick="sortTable('repeat_rate')">熟人率 <span id="sort-repeat_rate"></span></th>
+                <th class="sort tr" onclick="sortTable('pct_pure_novice5')">双零纯素人 <span id="sort-pct_pure_novice5"></span></th>
+                <th class="sort tr" onclick="sortTable('pct_first_le5')">一作 h≤5 <span id="sort-pct_first_le5"></span></th>
+                <th class="sort tr" onclick="sortTable('carry_gap')">导师带飞差 <span id="sort-carry_gap"></span></th>
+                <th class="sort tr" onclick="sortTable('cn_pct')">中国参与 <span id="sort-cn_pct"></span></th>
+                <th style="min-width:110px;">团队资历结构</th>
+              </tr>
+            </thead>
+            <tbody id="table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="text-xs muted space-y-1" style="padding:0 4px;">
+        <p>* <b style="color:var(--fg)">团队资历结构条</b>：绿 = 团队最高 h≤5 ｜ 蓝 = 6–10 ｜ 橙 = 11–29 ｜ 红 = ≥30。<b style="color:var(--fg)">双零纯素人</b> = 团队最高 h≤5 且全队无人曾在本刊发表过。<b style="color:var(--fg)">导师带飞差</b> = 一作 h≤5% − 团队最高 h≤5%。</p>
+        <p>* <b style="color:var(--fg)">ET&amp;S 数据窗口说明</b>：ET&amp;S 使用台湾华艺 DOI（非 Crossref），OpenAlex 2023–2025 年缺失且 2026 年 DOAJ 新数据有 50.2% 作者尚未消歧；故采用其最近完整消歧窗口 2020–2022（N=102，未消歧率 2.9%，熟人率基于 &lt;2020 历史文献计算）。</p>
+      </div>
+    </section>
+
+    <!-- TAB 3: SANDBOX -->
+    <section id="panel-sandbox" class="hidden">
+      <div class="sandbox-grid">
+        <div class="card p-4 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold">自定义新手友好度权重</h2>
+            <p class="text-xs muted" style="margin-top:4px;">拖动滑块按你的投稿偏好实时重排 27 本期刊，检验不同口径下排名的稳定性。</p>
+          </div>
+          <div class="space-y-3 text-xs">
+            <label style="display:block;">
+              <div class="btn-row" style="margin-bottom:4px;"><span>纯新人团队占比 (max_h ≤ 5)</span><span id="w-le5-val" class="mono font-semibold">30%</span></div>
+              <input id="w-le5" type="range" min="0" max="60" value="30" oninput="updateSandbox()" />
+            </label>
+            <label style="display:block;">
+              <div class="btn-row" style="margin-bottom:4px;"><span>中低资深团队占比 (max_h ≤ 10)</span><span id="w-le10-val" class="mono font-semibold">20%</span></div>
+              <input id="w-le10" type="range" min="0" max="60" value="20" oninput="updateSandbox()" />
+            </label>
+            <label style="display:block;">
+              <div class="btn-row" style="margin-bottom:4px;"><span>低大牛垄断度 (100 − h≥30%)</span><span id="w-no30-val" class="mono font-semibold">20%</span></div>
+              <input id="w-no30" type="range" min="0" max="60" value="20" oninput="updateSandbox()" />
+            </label>
+            <label style="display:block;">
+              <div class="btn-row" style="margin-bottom:4px;"><span>反熟人开放度 (100 − 熟人率)</span><span id="w-fresh-val" class="mono font-semibold">20%</span></div>
+              <input id="w-fresh" type="range" min="0" max="60" value="20" oninput="updateSandbox()" />
+            </label>
+            <label style="display:block;">
+              <div class="btn-row" style="margin-bottom:4px;"><span>低中位 h 门槛</span><span id="w-med-val" class="mono font-semibold">10%</span></div>
+              <input id="w-med" type="range" min="0" max="60" value="10" oninput="updateSandbox()" />
+            </label>
+          </div>
+          <div class="btn-group" style="padding-top:10px; border-top:1px solid var(--border-soft);">
+            <button class="pill-btn" onclick="applyPreset(30,20,20,20,10)">默认均衡</button>
+            <button class="pill-btn" onclick="applyPreset(60,20,10,10,0)">极致纯新人</button>
+            <button class="pill-btn" onclick="applyPreset(15,10,15,60,0)">极致反熟人</button>
+            <button class="pill-btn" onclick="applyPreset(20,20,40,0,20)">纯看 h 指数</button>
+          </div>
+          <div class="mini-box text-xs space-y-1">
+            <div class="btn-row">
+              <span class="muted">与默认排序 Spearman 相关系数</span>
+              <span id="sandbox-rho" class="mono font-bold" style="color:var(--success)">1.000</span>
+            </div>
+            <div class="muted">即使大幅调权，前 9 名与后 5 名的格局依然高度稳定。</div>
+          </div>
+        </div>
+
+        <div class="card p-4 space-y-3" style="min-width:0;">
+          <div class="btn-row">
+            <h3 class="text-sm font-semibold">实时重算排名（较默认位次变动）</h3>
+            <span class="text-xs muted">按归一化加权得分 0–100 降序</span>
+          </div>
+          <div id="sandbox-bars" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 5 EDITORIAL PRINT POSTERS -->
+    <section id="panel-posters" class="hidden space-y-3">
+      <div class="card p-4 btn-row">
+        <span class="text-xs muted">5 张 9:16 竖屏高清学术三线表（2160×3840 px），可直接点击查看大图或右键保存。</span>
+      </div>
+      <div class="posters-grid">
+        <div class="poster-card">
+          <a href="posters/poster_01_top9_novice_friendly.png" target="_blank"><img src="posters/poster_01_top9_novice_friendly.png" alt="表 1/5：第一梯队 TOP 9" loading="lazy" /></a>
+          <div class="poster-meta">
+            <span class="text-xs font-semibold">表 1/5 · 第一梯队前 9 名</span>
+            <a class="dl-link" href="posters/poster_01_top9_novice_friendly.png" download>下载原图</a>
+          </div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/poster_02_mid_and_trap_10_23.png" target="_blank"><img src="posters/poster_02_mid_and_trap_10_23.png" alt="表 2/5：第 10-23 名与跨界空降" loading="lazy" /></a>
+          <div class="poster-meta">
+            <span class="text-xs font-semibold">表 2/5 · 第 10–23 名分布</span>
+            <a class="dl-link" href="posters/poster_02_mid_and_trap_10_23.png" download>下载原图</a>
+          </div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/poster_03_hardest_club_contrast.png" target="_blank"><img src="posters/poster_03_hardest_club_contrast.png" alt="表 3/5：第四梯队与两极对照" loading="lazy" /></a>
+          <div class="poster-meta">
+            <span class="text-xs font-semibold">表 3/5 · 第四梯队与两极对照</span>
+            <a class="dl-link" href="posters/poster_03_hardest_club_contrast.png" download>下载原图</a>
+          </div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/poster_04_volume_vs_mentor_carry.png" target="_blank"><img src="posters/poster_04_volume_vs_mentor_carry.png" alt="表 4/5：录用规模与资深合著" loading="lazy" /></a>
+          <div class="poster-meta">
+            <span class="text-xs font-semibold">表 4/5 · 录用规模与合著效应</span>
+            <a class="dl-link" href="posters/poster_04_volume_vs_mentor_carry.png" download>下载原图</a>
+          </div>
+        </div>
+        <div class="poster-card">
+          <a href="posters/poster_05_quadrants_action_guide.png" target="_blank"><img src="posters/poster_05_quadrants_action_guide.png" alt="表 5/5：四象限归类与投稿参考" loading="lazy" /></a>
+          <div class="poster-meta">
+            <span class="text-xs font-semibold">表 5/5 · 四象限归类与参考</span>
+            <a class="dl-link" href="posters/poster_05_quadrants_action_guide.png" download>下载原图</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      数据来源：OpenAlex 全量普查（2023–2025，ET&amp;S 采 2020–2022 消歧窗口）· 覆盖 27 本严格 SSCI 期刊 · 完整 JSON 数据位于仓库 <code>data/journal_analysis_27.json</code>
+    </footer>
+  </div>
+
+<script>
+const DATA = [
+  {rank:1,short:"IETI",name:"Innovations in Education and Teaching International",group:"在线/远程与高教技术",N:360,annual_vol:120,mean_authors:2.84,solo_pct:19.4,cn_pct:20.3,max_h_median:18,max_h_mean:20.8,max_h_q25:9,max_h_q75:26.3,cnt_max_le5:53,pct_max_le5:14.7,cnt_max_le10:111,pct_max_le10:30.8,cnt_max_ge30:72,pct_max_ge30:20,repeat_rate:29.7,fresh_team_rate:70.3,cnt_pure_novice5:51,pct_pure_novice5:14.2,first_h_median:9,pct_first_le5:32.2,carry_gap:17.5,nfi_score:97.6,note:"综合友好度居首：纯新人 h≤5 占比 14.7%（53 篇）与低大牛占比（20%）双项第一，熟人率仅 29.7%，且年发文量达 120 篇。偏高校教学创新，技术融合选题较易切入。"},
+  {rank:2,short:"TPE",name:"Technology, Pedagogy and Education",group:"学习科学/教学设计/教学法",N:157,annual_vol:52.3,mean_authors:2.81,solo_pct:23.6,cn_pct:10.8,max_h_median:19,max_h_mean:23.5,max_h_q25:11,max_h_q75:29,cnt_max_le5:13,pct_max_le5:8.3,cnt_max_le10:38,pct_max_le10:24.2,cnt_max_ge30:38,pct_max_ge30:24.2,repeat_rate:24.2,fresh_team_rate:75.8,cnt_pure_novice5:13,pct_pure_novice5:8.3,first_h_median:12,pct_first_le5:24.8,carry_gap:16.6,nfi_score:79.5,note:"反熟人壁垒全 27 刊第一：75.8% 的文章由从未在本刊发过文的新团队完成，独作占比 23.6%。适合中小学、师范教育、教师数字素养与 TPACK 方向的新手团队。"},
+  {rank:3,short:"LL&T",name:"Language Learning & Technology",group:"技术工程/媒介与学科交叉",N:141,annual_vol:47,mean_authors:2.13,solo_pct:31.2,cn_pct:9.2,max_h_median:20,max_h_mean:23.1,max_h_q25:9,max_h_q75:31,cnt_max_le5:18,pct_max_le5:12.8,cnt_max_le10:38,pct_max_le10:27,cnt_max_ge30:45,pct_max_ge30:31.9,repeat_rate:41.8,fresh_team_rate:58.2,cnt_pure_novice5:17,pct_pure_novice5:12.1,first_h_median:10,pct_first_le5:27,carry_gap:14.2,nfi_score:79.0,note:"CALL 方向最友好顶刊且免费 OA：纯新人占比 12.8%（第 2 高），双零纯素人 12.1%，独作比例高达 31.2%（全榜第一），外语教育技术新手优先目标。"},
+  {rank:4,short:"IJTDE",name:"International Journal of Technology and Design Education",group:"技术工程/媒介与学科交叉",N:225,annual_vol:75,mean_authors:3.13,solo_pct:12,cn_pct:17.3,max_h_median:19,max_h_mean:21.4,max_h_q25:10,max_h_q75:29,cnt_max_le5:23,pct_max_le5:10.2,cnt_max_le10:59,pct_max_le10:26.2,cnt_max_ge30:54,pct_max_ge30:24,repeat_rate:44.9,fresh_team_rate:55.1,cnt_pure_novice5:20,pct_pure_novice5:8.9,first_h_median:6,pct_first_le5:40.9,carry_gap:30.7,nfi_score:76.0,note:"一作新手最友好（一作 h≤5 高达 40.9%、中位一作 h 仅 6），纯新人团队亦达 10.2%（23 篇）。聚焦技术与工程设计教育、STEAM 与项目式学习。"},
+  {rank:5,short:"LMT",name:"Learning, Media and Technology",group:"技术工程/媒介与学科交叉",N:164,annual_vol:54.7,mean_authors:2.41,solo_pct:25.6,cn_pct:0.6,max_h_median:19.5,max_h_mean:22.4,max_h_q25:11,max_h_q75:27.5,cnt_max_le5:16,pct_max_le5:9.8,cnt_max_le10:38,pct_max_le10:23.2,cnt_max_ge30:39,pct_max_ge30:23.8,repeat_rate:47,fresh_team_rate:53,cnt_pure_novice5:16,pct_pure_novice5:9.8,first_h_median:11,pct_first_le5:28,carry_gap:18.3,nfi_score:71.8,note:"全球视角下极少被大牛垄断（h≥30 仅 23.8%），纯新人 9.8%。但需特别注意：中国学者参与度仅 0.6%，极偏欧美批判教育社会学与平台治理话语体系。"},
+  {rank:6,short:"IRRODL",name:"International Review of Research in Open and Distributed Learning",group:"在线/远程与高教技术",N:143,annual_vol:47.7,mean_authors:2.67,solo_pct:18.2,cn_pct:16.8,max_h_median:18,max_h_mean:22.2,max_h_q25:10,max_h_q75:29,cnt_max_le5:10,pct_max_le5:7,cnt_max_le10:39,pct_max_le10:27.3,cnt_max_ge30:35,pct_max_ge30:24.5,repeat_rate:42.7,fresh_team_rate:57.3,cnt_pure_novice5:10,pct_pure_novice5:7,first_h_median:8,pct_first_le5:32.9,carry_gap:25.9,nfi_score:71.6,note:"团队中位最高 h 仅 18（并列全榜最低），h≤10 达 27.3%，免费 OA 且对开放教育、MOOCs、远程学习友好，中国学者参与度 16.8%。"},
+  {rank:7,short:"ILE",name:"Interactive Learning Environments",group:"综合核心旗舰",N:824,annual_vol:274.7,mean_authors:2.96,solo_pct:17.2,cn_pct:38.3,max_h_median:21,max_h_mean:27.2,max_h_q25:12,max_h_q75:33.3,cnt_max_le5:80,pct_max_le5:9.7,cnt_max_le10:181,pct_max_le10:22,cnt_max_ge30:258,pct_max_ge30:31.3,repeat_rate:46.6,fresh_team_rate:53.4,cnt_pure_novice5:73,pct_pure_novice5:8.9,first_h_median:10,pct_first_le5:29.6,carry_gap:19.9,nfi_score:66.6,note:"综合教育技术学新手实战主力之一：三年录用 80 篇纯新人文章（9.7%），h≤10 达 181 篇，中国团队参与度高达 38.3%，兼顾影响力与录用规模。"},
+  {rank:8,short:"ReCALL",name:"ReCALL",group:"技术工程/媒介与学科交叉",N:74,annual_vol:24.7,mean_authors:2.55,solo_pct:17.6,cn_pct:18.9,max_h_median:20.5,max_h_mean:22.3,max_h_q25:11.3,max_h_q75:30,cnt_max_le5:7,pct_max_le5:9.5,cnt_max_le10:16,pct_max_le10:21.6,cnt_max_ge30:20,pct_max_ge30:27,repeat_rate:50,fresh_team_rate:50,cnt_pure_novice5:6,pct_pure_novice5:8.1,first_h_median:11,pct_first_le5:31.1,carry_gap:21.6,nfi_score:66.6,note:"CALL 三剑客中的小而美精品刊：纯新人占比 9.5%，大牛占比仅 27%，但年均仅发 ~25 篇，绝对名额较少，更看重语言学习实证质量。"},
+  {rank:9,short:"EAIT",name:"Education and Information Technologies",group:"综合核心旗舰",N:2203,annual_vol:734.3,mean_authors:3.06,solo_pct:14.6,cn_pct:28.1,max_h_median:20,max_h_mean:25.2,max_h_q25:12,max_h_q75:32,cnt_max_le5:164,pct_max_le5:7.4,cnt_max_le10:472,pct_max_le10:21.4,cnt_max_ge30:687,pct_max_ge30:31.2,repeat_rate:42.9,fresh_team_rate:57.1,cnt_pure_novice5:153,pct_pure_novice5:6.9,first_h_median:9,pct_first_le5:30.8,carry_gap:23.3,nfi_score:63.7,note:"纯新人绝对录用篇数第一：三年共发 164 篇纯新人团队论文（占 27 刊总数的 31.8%）和 472 篇 h≤10 团队论文，熟人率仅 42.9%，规模效应突出。"},
+  {rank:10,short:"CALL",name:"Computer Assisted Language Learning",group:"技术工程/媒介与学科交叉",N:217,annual_vol:72.3,mean_authors:2.43,solo_pct:24.9,cn_pct:32.3,max_h_median:23,max_h_mean:27.3,max_h_q25:11,max_h_q75:36,cnt_max_le5:15,pct_max_le5:6.9,cnt_max_le10:49,pct_max_le10:22.6,cnt_max_ge30:75,pct_max_ge30:34.6,repeat_rate:54.4,fresh_team_rate:45.6,cnt_pure_novice5:11,pct_pure_novice5:5.1,first_h_median:10,pct_first_le5:30.9,carry_gap:24,nfi_score:55.2,note:"CALL 领军刊，中低资历（h≤10）占比仍达 22.6%，但熟人率偏高（54.4%），老作者回流明显；中国学者发文活跃度高（32.3%）。"},
+  {rank:11,short:"DE",name:"Distance Education",group:"在线/远程与高教技术",N:118,annual_vol:39.3,mean_authors:3.07,solo_pct:13.6,cn_pct:16.1,max_h_median:26,max_h_mean:28.2,max_h_q25:15.3,max_h_q75:38.5,cnt_max_le5:8,pct_max_le5:6.8,cnt_max_le10:20,pct_max_le10:16.9,cnt_max_ge30:44,pct_max_ge30:37.3,repeat_rate:46.6,fresh_team_rate:53.4,cnt_pure_novice5:8,pct_pure_novice5:6.8,first_h_median:12,pct_first_le5:27.1,carry_gap:20.3,nfi_score:51.2,note:"远程教育老牌权威刊，各项指标均处中游，纯新人占比 6.8%（全部为双零纯素人），适合有一定理论功底的在线教育青年学者。"},
+  {rank:12,short:"JECR",name:"Journal of Educational Computing Research",group:"综合核心旗舰",N:176,annual_vol:58.7,mean_authors:3.2,solo_pct:15.3,cn_pct:40.9,max_h_median:28,max_h_mean:32.8,max_h_q25:14.8,max_h_q75:41,cnt_max_le5:14,pct_max_le5:8,cnt_max_le10:32,pct_max_le10:18.2,cnt_max_ge30:79,pct_max_ge30:44.9,repeat_rate:53.4,fresh_team_rate:46.6,cnt_pure_novice5:13,pct_pure_novice5:7.4,first_h_median:10,pct_first_le5:25.6,carry_gap:17.6,nfi_score:47.0,note:"呈现“哑铃型”结构：大牛与熟人占比都不低（44.9% / 53.4%），但仍给纯新人留出 8.0% 空间；中国学者参与度高达 40.9%（全 27 刊第一）。"},
+  {rank:13,short:"JRTE",name:"Journal of Research on Technology in Education",group:"综合核心旗舰",N:182,annual_vol:60.7,mean_authors:3.39,solo_pct:11.5,cn_pct:13.7,max_h_median:24.5,max_h_mean:31.4,max_h_q25:15,max_h_q75:37,cnt_max_le5:10,pct_max_le5:5.5,cnt_max_le10:23,pct_max_le10:12.6,cnt_max_ge30:73,pct_max_ge30:40.1,repeat_rate:41.8,fresh_team_rate:58.2,cnt_pure_novice5:10,pct_pure_novice5:5.5,first_h_median:12,pct_first_le5:25.8,carry_gap:20.3,nfi_score:47.0,note:"ISTE 旗舰刊，熟人率较克制（41.8%），但中坚及资深团队占主干（中位最高 h=24.5），偏北美及扎实 K-12/高教实证。"},
+  {rank:14,short:"AJET",name:"Australasian Journal of Educational Technology",group:"综合核心旗舰",N:117,annual_vol:39,mean_authors:3.56,solo_pct:5.1,cn_pct:12,max_h_median:25,max_h_mean:29,max_h_q25:15,max_h_q75:35,cnt_max_le5:6,pct_max_le5:5.1,cnt_max_le10:15,pct_max_le10:12.8,cnt_max_ge30:45,pct_max_ge30:38.5,repeat_rate:46.2,fresh_team_rate:53.8,cnt_pure_novice5:6,pct_pure_novice5:5.1,first_h_median:10,pct_first_le5:23.1,carry_gap:17.9,nfi_score:44.9,note:"中游稳健型 OA 刊，近年收缩发文量（年均 ~39 篇），团队协作程度较高（独作仅 5.1%），纯新人机会约 5.1%。"},
+  {rank:15,short:"JOST",name:"Journal of Science Education and Technology",group:"技术工程/媒介与学科交叉",N:250,annual_vol:83.3,mean_authors:3.42,solo_pct:7.6,cn_pct:12.4,max_h_median:26,max_h_mean:31.1,max_h_q25:15,max_h_q75:39,cnt_max_le5:7,pct_max_le5:2.8,cnt_max_le10:35,pct_max_le10:14,cnt_max_ge30:109,pct_max_ge30:43.6,repeat_rate:47.2,fresh_team_rate:52.8,cnt_pure_novice5:6,pct_pure_novice5:2.4,first_h_median:9.5,pct_first_le5:27.6,carry_gap:24.8,nfi_score:37.7,note:"典型 STEM 课题组模式：纯新人独立团队仅 2.8%，但一作 h≤5 达 27.6%（带飞差 24.8%），有理工/科学教育导师合作则通畅得多。"},
+  {rank:16,short:"JLS",name:"Journal of the Learning Sciences",group:"学习科学/教学设计/教学法",N:69,annual_vol:23,mean_authors:2.74,solo_pct:15.9,cn_pct:1.4,max_h_median:28,max_h_mean:30.5,max_h_q25:14,max_h_q75:42,cnt_max_le5:3,pct_max_le5:4.3,cnt_max_le10:8,pct_max_le10:11.6,cnt_max_ge30:33,pct_max_ge30:47.8,repeat_rate:47.8,fresh_team_rate:52.2,cnt_pure_novice5:3,pct_pure_novice5:4.3,first_h_median:10,pct_first_le5:24.6,carry_gap:20.3,nfi_score:35.7,note:"学习科学顶刊，年发文仅 23 篇，重长周期深度设计型研究；中国学者参与度仅 1.4%（3 年仅 1 篇），对国内新手理论话语门槛极高。"},
+  {rank:17,short:"JCHE",name:"Journal of Computing in Higher Education",group:"在线/远程与高教技术",N:128,annual_vol:42.7,mean_authors:3.29,solo_pct:6.3,cn_pct:14.1,max_h_median:25,max_h_mean:28.1,max_h_q25:17.8,max_h_q75:37.3,cnt_max_le5:2,pct_max_le5:1.6,cnt_max_le10:7,pct_max_le10:5.5,cnt_max_ge30:49,pct_max_ge30:38.3,repeat_rate:39.8,fresh_team_rate:60.2,cnt_pure_novice5:2,pct_pure_novice5:1.6,first_h_median:12,pct_first_le5:24.2,carry_gap:22.7,nfi_score:35.2,note:"反直觉样本：熟人率不高（39.8%），但纯新人团队极罕见（h≤5 仅 1.6%、h≤10 仅 5.5%），主要由中坚及以上学者团队（h=15–40）主导。"},
+  {rank:18,short:"JCAL",name:"Journal of Computer Assisted Learning",group:"综合核心旗舰",N:500,annual_vol:166.7,mean_authors:3.59,solo_pct:10.2,cn_pct:26.4,max_h_median:27,max_h_mean:36.6,max_h_q25:17,max_h_q75:46,cnt_max_le5:23,pct_max_le5:4.6,cnt_max_le10:55,pct_max_le10:11,cnt_max_ge30:235,pct_max_ge30:47,repeat_rate:53.2,fresh_team_rate:46.8,cnt_pure_novice5:22,pct_pure_novice5:4.4,first_h_median:10,pct_first_le5:26.2,carry_gap:21.6,nfi_score:34.4,note:"老牌准顶刊：比例上看大牛和熟人占半壁江山（47% / 53.2%），但因年发文量大（167 篇），三年也录用了 23 篇纯新人实证。"},
+  {rank:19,short:"IS",name:"Instructional Science",group:"学习科学/教学设计/教学法",N:153,annual_vol:51,mean_authors:3.22,solo_pct:5.9,cn_pct:10.5,max_h_median:29,max_h_mean:34.3,max_h_q25:16,max_h_q75:42,cnt_max_le5:6,pct_max_le5:3.9,cnt_max_le10:13,pct_max_le10:8.5,cnt_max_ge30:74,pct_max_ge30:48.4,repeat_rate:50.3,fresh_team_rate:49.7,cnt_pure_novice5:6,pct_pure_novice5:3.9,first_h_median:8,pct_first_le5:38.6,carry_gap:34.6,nfi_score:30.6,note:"“大牛带博士生当一作”最显著典型：纯新人团队仅 3.9%，但一作 h≤5 达 38.6%（带飞差 34.6%，全 27 刊第一）。单干极难，有资深合作者带队则很友好。"},
+  {rank:20,short:"IHE",name:"The Internet and Higher Education",group:"在线/远程与高教技术",N:81,annual_vol:27,mean_authors:3.63,solo_pct:4.9,cn_pct:37,max_h_median:32,max_h_mean:35.4,max_h_q25:22,max_h_q75:45,cnt_max_le5:2,pct_max_le5:2.5,cnt_max_le10:6,pct_max_le10:7.4,cnt_max_ge30:43,pct_max_ge30:53.1,repeat_rate:33.3,fresh_team_rate:66.7,cnt_pure_novice5:2,pct_pure_novice5:2.5,first_h_median:10,pct_first_le5:18.5,carry_gap:16,nfi_score:30.4,note:"典型“跨界大牛空降场”：熟人率仅 33.3%，但大牛占比 53.1%、中位最高 h 达 32，且年发文仅 27 篇，三年纯新人仅 2 篇。中国资深团队发文踊跃（37%）。"},
+  {rank:21,short:"ETHE",name:"International Journal of Educational Technology in Higher Education",group:"在线/远程与高教技术",N:197,annual_vol:65.7,mean_authors:3.44,solo_pct:10.2,cn_pct:20.3,max_h_median:31,max_h_mean:35.6,max_h_q25:18,max_h_q75:46,cnt_max_le5:4,pct_max_le5:2,cnt_max_le10:15,pct_max_le10:7.6,cnt_max_ge30:103,pct_max_ge30:52.3,repeat_rate:35.5,fresh_team_rate:64.5,cnt_pure_novice5:3,pct_pure_novice5:1.5,first_h_median:13,pct_first_le5:17.3,carry_gap:15.2,nfi_score:29.5,note:"高影响因子钻石 OA 顶刊，同样属“跨界大牛空降型”：熟人率低（35.5%），但审稿竞争激烈，一作 h≤5 仅 17.3%，纯新人团队仅 2.0%（4/197）。"},
+  {rank:22,short:"ETR&D",name:"Educational Technology Research and Development",group:"综合核心旗舰",N:385,annual_vol:128.3,mean_authors:3.3,solo_pct:8.8,cn_pct:21.6,max_h_median:30,max_h_mean:36.5,max_h_q25:18,max_h_q75:45,cnt_max_le5:12,pct_max_le5:3.1,cnt_max_le10:37,pct_max_le10:9.6,cnt_max_ge30:195,pct_max_ge30:50.6,repeat_rate:56.6,fresh_team_rate:43.4,cnt_pure_novice5:11,pct_pure_novice5:2.9,first_h_median:11,pct_first_le5:20.3,carry_gap:17.1,nfi_score:25.4,note:"AECT 旗舰大刊，熟人率（56.6%）与大牛占比（50.6%）双双过半，纯新人仅 3.1%（12/385），方法论与教学设计理论要求极严。"},
+  {rank:23,short:"IEEE TLT",name:"IEEE Transactions on Learning Technologies",group:"技术工程/媒介与学科交叉",N:299,annual_vol:99.7,mean_authors:4.16,solo_pct:4.3,cn_pct:32.4,max_h_median:31,max_h_mean:36.7,max_h_q25:20.5,max_h_q75:46,cnt_max_le5:5,pct_max_le5:1.7,cnt_max_le10:20,pct_max_le10:6.7,cnt_max_ge30:153,pct_max_ge30:51.2,repeat_rate:43.8,fresh_team_rate:56.2,cnt_pure_novice5:5,pct_pure_novice5:1.7,first_h_median:9,pct_first_le5:29.1,carry_gap:27.4,nfi_score:25.1,note:"典型工科实验室大团队刊（平均 4.16 位作者、全榜最高）：纯新人独立团队极难（1.7%），但一作 h≤5 达 29.1%（导师带硕博生发系统/算法论文为主）。"},
+  {rank:24,short:"ijCSCL",name:"International Journal of Computer-Supported Collaborative Learning",group:"学习科学/教学设计/教学法",N:61,annual_vol:20.3,mean_authors:3.56,solo_pct:8.2,cn_pct:14.8,max_h_median:32,max_h_mean:34.9,max_h_q25:21,max_h_q75:46,cnt_max_le5:1,pct_max_le5:1.6,cnt_max_le10:4,pct_max_le10:6.6,cnt_max_ge30:36,pct_max_ge30:59,repeat_rate:62.3,fresh_team_rate:37.7,cnt_pure_novice5:1,pct_pure_novice5:1.6,first_h_median:8,pct_first_le5:24.6,carry_gap:23,nfi_score:12.7,note:"高度精英化的 CSCL 核心学术共同体：熟人率 62.3%（第 3 高）、大牛占比 59.0%（第 3 高），三年 61 篇中仅 1 篇纯新人团队。"},
+  {rank:25,short:"ET&S",name:"Educational Technology & Society",group:"综合核心旗舰",N:102,annual_vol:34,mean_authors:3.07,solo_pct:13.7,cn_pct:18.6,max_h_median:31.5,max_h_mean:36.7,max_h_q25:21,max_h_q75:44,cnt_max_le5:0,pct_max_le5:0,cnt_max_le10:4,pct_max_le10:3.9,cnt_max_ge30:57,pct_max_ge30:55.9,repeat_rate:54.9,fresh_team_rate:45.1,cnt_pure_novice5:0,pct_pure_novice5:0,first_h_median:20,pct_first_le5:16.7,carry_gap:16.7,nfi_score:12.3,note:"【2020–2022 消歧窗口】资深团队密集、熟人率 54.9%，大牛占比 55.9%（因采用早 2–3 年窗口，当前 h 指数有轻微自然增长效应，但高资深高熟人特征明确）。"},
+  {rank:26,short:"BJET",name:"British Journal of Educational Technology",group:"综合核心旗舰",N:339,annual_vol:113,mean_authors:3.8,solo_pct:7.1,cn_pct:20.9,max_h_median:35,max_h_mean:41.2,max_h_q25:23,max_h_q75:51,cnt_max_le5:5,pct_max_le5:1.5,cnt_max_le10:22,pct_max_le10:6.5,cnt_max_ge30:212,pct_max_ge30:62.5,repeat_rate:66.7,fresh_team_rate:33.3,cnt_pure_novice5:4,pct_pure_novice5:1.2,first_h_median:12,pct_first_le5:23,carry_gap:21.5,nfi_score:7.1,note:"与 C&E 处于同一壁垒层级：团队最高 h 中位数 35、大牛占比 62.5%、熟人率 66.7%，纯新人占比仅 1.5%（5/339），双零纯素人仅 1.2%。"},
+  {rank:27,short:"C&E",name:"Computers & Education",group:"综合核心旗舰",N:441,annual_vol:147,mean_authors:3.82,solo_pct:7,cn_pct:22.7,max_h_median:35,max_h_mean:42.7,max_h_q25:24,max_h_q75:51,cnt_max_le5:8,pct_max_le5:1.8,cnt_max_le10:18,pct_max_le10:4.1,cnt_max_ge30:282,pct_max_ge30:63.9,repeat_rate:70.1,fresh_team_rate:29.9,cnt_pure_novice5:7,pct_pure_novice5:1.6,first_h_median:12,pct_first_le5:25.6,carry_gap:23.8,nfi_score:3.8,note:"全领域最极端的“大牛+熟人俱乐部”：大牛占比 63.9%（第 1）、熟人率 70.1%（第 1）、中位最高 h=35（并列第 1），纯新人仅 1.8%（8/441），复现已有实证规律。"}
+];
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') !== 'light';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('theme-toggle').textContent = isDark ? '切换深色主题' : '切换浅色主题';
+}
+
+function getTier(rank) {
+  if (rank <= 9) return { code: 'T1', label: '第一梯队 · 新手友好', color: 'var(--success)' };
+  if (rank <= 14) return { code: 'T2', label: '第二梯队 · 温和竞争', color: 'var(--chart-1)' };
+  if (rank <= 23) return { code: 'T3', label: '第三梯队 · 高门槛/空降', color: 'var(--warning)' };
+  return { code: 'T4', label: '第四梯队 · 大牛俱乐部', color: 'var(--error)' };
+}
+
+let scatterView = 'eco';
+let selectedShort = 'IETI';
+let sortKey = 'rank';
+let sortAsc = true;
+
+function switchTab(tab) {
+  ['quadrant', 'table', 'sandbox', 'posters'].forEach(t => {
+    document.getElementById('panel-' + t).classList.toggle('hidden', t !== tab);
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  if (tab === 'table') renderTable();
+  if (tab === 'sandbox') updateSandbox();
+}
+
+function setScatterView(v) {
+  scatterView = v;
+  ['eco', 'vol', 'carry'].forEach(k => {
+    document.getElementById('view-' + k).classList.toggle('active', k === v);
+  });
+  renderScatter();
+}
+
+function selectJournal(short) {
+  selectedShort = short;
+  document.getElementById('detail-select').value = short;
+  renderDetailCard();
+  renderScatter();
+}
+
+function renderDetailCard() {
+  const d = DATA.find(x => x.short === selectedShort) || DATA[0];
+  const tier = getTier(d.rank);
+  const p5 = d.pct_max_le5;
+  const p6_10 = Math.max(0, +(d.pct_max_le10 - d.pct_max_le5).toFixed(1));
+  const p30 = d.pct_max_ge30;
+  const p11_29 = Math.max(0, +(100 - d.pct_max_le10 - d.pct_max_ge30).toFixed(1));
+
+  document.getElementById('detail-card').innerHTML = `
+    <div class="space-y-1">
+      <div class="btn-row">
+        <span class="text-base font-bold">#${d.rank} ${d.short}</span>
+        <span class="text-xs font-medium" style="padding:2px 9px; border-radius:999px; background: color-mix(in srgb, ${tier.color} 18%, transparent); color:${tier.color};">${tier.label}</span>
+      </div>
+      <div class="text-xs muted">${d.name}</div>
+      <div class="text-xs muted">${d.group} · 近三年 N=${d.N}（年均 ${d.annual_vol} 篇）</div>
+    </div>
+
+    <div class="stat-grid-2 text-xs">
+      <div class="mini-box">
+        <div class="muted">新手友好综合分</div>
+        <div class="text-base font-bold tabular" style="color:${tier.color}; margin-top:2px;">${d.nfi_score.toFixed(1)} <span class="text-xs muted" style="font-weight:400;">/ 100</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">纯新人团队 (h≤5)</div>
+        <div class="text-base font-bold tabular" style="margin-top:2px;">${d.pct_max_le5}% <span class="text-xs muted" style="font-weight:400;">(${d.cnt_max_le5}篇)</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">大牛带队 (h≥30)</div>
+        <div class="text-base font-bold tabular" style="margin-top:2px;">${d.pct_max_ge30}%</div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">熟人率 (老作者)</div>
+        <div class="text-base font-bold tabular" style="margin-top:2px;">${d.repeat_rate}%</div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">团队最高 h 中位数</div>
+        <div class="text-sm font-bold tabular" style="margin-top:2px;">${d.max_h_median} <span class="text-xs muted" style="font-weight:400;">(IQR ${d.max_h_q25}–${d.max_h_q75})</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">双零纯素人占比</div>
+        <div class="text-sm font-bold tabular" style="margin-top:2px;">${d.pct_pure_novice5}% <span class="text-xs muted" style="font-weight:400;">(${d.cnt_pure_novice5}篇)</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">一作 h≤5 / 带飞差</div>
+        <div class="text-sm font-bold tabular" style="margin-top:2px;">${d.pct_first_le5}% <span class="text-xs muted" style="font-weight:400;">(+${d.carry_gap}pp)</span></div>
+      </div>
+      <div class="mini-box">
+        <div class="muted">中国参与 / 独作率</div>
+        <div class="text-sm font-bold tabular" style="margin-top:2px;">${d.cn_pct}% / ${d.solo_pct}%</div>
+      </div>
+    </div>
+
+    <div class="space-y-1">
+      <div class="btn-row text-xs muted">
+        <span>团队最高 h 指数分布</span>
+        <span class="tabular">${p5}% / ${p6_10}% / ${p11_29}% / ${p30}%</span>
+      </div>
+      <div class="stack-bar">
+        <div style="width:${p5}%; background:var(--success)"></div>
+        <div style="width:${p6_10}%; background:var(--chart-1)"></div>
+        <div style="width:${p11_29}%; background:var(--warning)"></div>
+        <div style="width:${p30}%; background:var(--error)"></div>
+      </div>
+      <div class="btn-row text-xs muted">
+        <span>■ h≤5</span><span>■ 6–10</span><span>■ 11–29</span><span>■ ≥30</span>
+      </div>
+    </div>
+
+    <div class="mini-box text-xs" style="line-height:1.6;">${d.note}</div>
+  `;
+}
+
+function renderScatter() {
+  const svg = document.getElementById('scatter-svg');
+  const desc = document.getElementById('scatter-desc');
+  const W = 720, H = 460;
+  const pad = { l: 58, r: 28, t: 28, b: 48 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  let xCfg, yCfg, extraSvg = '';
+  if (scatterView === 'eco') {
+    desc.textContent = '横轴为熟人率（老作者复发比例），纵轴为大牛主导度（团队最高 h≥30 占比）。越靠左下角对纯新手越友好，右上角为“熟人+大牛双高俱乐部”。';
+    xCfg = { min: 20, max: 75, ticks: [20, 30, 40, 50, 60, 70], label: '熟人率 Repeat%（至少一位作者曾在本刊发过文）→', get: d => d.repeat_rate };
+    yCfg = { min: 15, max: 70, ticks: [20, 30, 40, 50, 60, 70], label: '大牛主导度 max_h ≥ 30 (%)', get: d => d.pct_max_ge30 };
+    const mx = pad.l + ((47 - xCfg.min) / (xCfg.max - xCfg.min)) * pw;
+    const my = pad.t + ph - ((38 - yCfg.min) / (yCfg.max - yCfg.min)) * ph;
+    extraSvg += `
+      <line x1="${mx}" y1="${pad.t}" x2="${mx}" y2="${pad.t + ph}" stroke="var(--border)" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <line x1="${pad.l}" y1="${my}" x2="${pad.l + pw}" y2="${my}" stroke="var(--border)" stroke-dasharray="5 4" stroke-width="1.2"/>
+      <text x="${pad.l + 8}" y="${pad.t + ph - 10}" fill="var(--success)" font-weight="600">左下：开放蓝海（新手最友好）</text>
+      <text x="${pad.l + pw - 8}" y="${pad.t + 18}" text-anchor="end" fill="var(--error)" font-weight="600">右上：大牛+熟人俱乐部</text>
+      <text x="${pad.l + 8}" y="${pad.t + 18}" fill="var(--warning)" font-weight="600">左上：跨界大牛空降场</text>
+      <text x="${pad.l + pw - 8}" y="${pad.t + ph - 10}" text-anchor="end" fill="var(--chart-1)" font-weight="600">右下：中小熟人池</text>
+    `;
+  } else if (scatterView === 'vol') {
+    desc.textContent = '横轴为纯新人团队占比（h≤5%），纵轴为近三年纯新人录用绝对篇数（平方根刻度以防 EAIT 挤压其余期刊）。右上角兼具“低门槛”与“大坑位”。';
+    xCfg = { min: 0, max: 16, ticks: [0, 2, 4, 6, 8, 10, 12, 14, 16], label: '纯新人团队录用占比 max_h ≤ 5 (%) →', get: d => d.pct_max_le5 };
+    yCfg = { min: 0, max: Math.sqrt(180), ticks: [0, 5, 15, 30, 60, 100, 164], isSqrt: true, label: '近三年纯新人录用篇数 (平方根刻度)', get: d => Math.sqrt(d.cnt_max_le5) };
+  } else {
+    desc.textContent = '横轴为纯新人团队占比（全队最高 h≤5），纵轴为一作新手占比（一作 h≤5）。越靠左上说明越偏向“高 h 导师/大牛挂名带新手做一作”模式。';
+    xCfg = { min: 0, max: 16, ticks: [0, 2, 4, 6, 8, 10, 12, 14, 16], label: '纯新人团队占比 max_h ≤ 5 (%) →', get: d => d.pct_max_le5 };
+    yCfg = { min: 14, max: 44, ticks: [15, 20, 25, 30, 35, 40], label: '第一作者 h ≤ 5 占比 (%)', get: d => d.pct_first_le5 };
+    const y0 = pad.t + ph - ((25 - yCfg.min) / (yCfg.max - yCfg.min)) * ph;
+    extraSvg += `
+      <line x1="${pad.l}" y1="${y0}" x2="${pad.l + pw}" y2="${y0}" stroke="var(--border)" stroke-dasharray="4 4"/>
+      <text x="${pad.l + 8}" y="${pad.t + 18}" fill="var(--warning)" font-weight="600">左上区：高“导师带飞”特征（一作新、但有资深学者共著）</text>
+    `;
+  }
+
+  const sx = v => pad.l + ((v - xCfg.min) / (xCfg.max - xCfg.min)) * pw;
+  const sy = v => pad.t + ph - ((v - yCfg.min) / (yCfg.max - yCfg.min)) * ph;
+
+  let gridSvg = '';
+  for (const t of xCfg.ticks) {
+    const x = sx(t);
+    gridSvg += `<line x1="${x}" y1="${pad.t}" x2="${x}" y2="${pad.t + ph}" stroke="var(--border-soft)" stroke-width="1"/>`;
+    gridSvg += `<text x="${x}" y="${pad.t + ph + 18}" text-anchor="middle" fill="var(--muted)">${t}%</text>`;
+  }
+  for (const t of yCfg.ticks) {
+    const val = yCfg.isSqrt ? Math.sqrt(t) : t;
+    const y = sy(val);
+    gridSvg += `<line x1="${pad.l}" y1="${y}" x2="${pad.l + pw}" y2="${y}" stroke="var(--border-soft)" stroke-width="1"/>`;
+    gridSvg += `<text x="${pad.l - 8}" y="${y + 4}" text-anchor="end" fill="var(--muted)">${t}${yCfg.isSqrt ? '' : '%'}</text>`;
+  }
+
+  gridSvg += `<text x="${pad.l + pw / 2}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-weight="500">${xCfg.label}</text>`;
+  gridSvg += `<text x="16" y="${pad.t + ph / 2}" text-anchor="middle" fill="var(--muted)" font-weight="500" transform="rotate(-90 16 ${pad.t + ph / 2})">${yCfg.label}</text>`;
+
+  const labelOffsets = {
+    eco: {'C&E':[12,-8],'BJET':[-12,-10],'ijCSCL':[9,4],'ET&S':[9,10],'ETR&D':[12,4],'IHE':[9,-6],'ETHE':[10,10],'IEEE TLT':[12,4],'IS':[9,-6],'JLS':[-8,-8],'JCAL':[14,4],'JECR':[9,12],'JOST':[10,12],'JRTE':[10,-2],'AJET':[-10,-10],'JCHE':[-10,4],'DE':[9,-4],'CALL':[10,4],'ILE':[19,4],'EAIT':[-24,18],'LL&T':[-10,-10],'ReCALL':[9,4],'IRRODL':[-10,14],'IJTDE':[8,16],'LMT':[10,-4],'TPE':[10,4],'IETI':[16,4]},
+    vol: {'EAIT':[-14,18],'ILE':[14,4],'IETI':[-12,-12],'IJTDE':[10,-8],'LL&T':[8,-8],'LMT':[-8,-10],'ReCALL':[-8,14],'TPE':[8,14],'JECR':[8,-8],'CALL':[-8,-10],'IRRODL':[8,14],'DE':[-8,14],'JRTE':[8,14],'AJET':[-8,-8],'JCAL':[10,-6],'ETR&D':[10,-4],'C&E':[10,12],'BJET':[-8,14],'ET&S':[8,-6],'IHE':[8,-10],'ETHE':[8,14],'IEEE TLT':[-10,-10],'JCHE':[8,-8],'ijCSCL':[8,14],'JLS':[8,-8],'IS':[8,14],'JOST':[8,4]},
+    carry: {'IS':[8,4],'IJTDE':[10,4],'IRRODL':[8,4],'IETI':[-12,-10],'EAIT':[18,4],'ILE':[12,-8],'ReCALL':[-8,-10],'CALL':[-8,14],'IEEE TLT':[10,4],'LMT':[8,14],'JOST':[8,-8],'DE':[-8,14],'LL&T':[8,4],'JRTE':[8,-8],'C&E':[10,-6],'JCAL':[10,14],'JECR':[8,14],'TPE':[8,14],'ijCSCL':[-8,-10],'JLS':[8,-8],'JCHE':[8,14],'AJET':[8,14],'BJET':[-8,14],'ETR&D':[10,4],'IHE':[8,-8],'ETHE':[8,14],'ET&S':[8,4]}
+  };
+
+  const sortedForDraw = [...DATA].sort((a, b) => b.N - a.N);
+  let bubblesSvg = '';
+  for (const d of sortedForDraw) {
+    const cx = sx(xCfg.get(d));
+    const cy = sy(yCfg.get(d));
+    const r = Math.max(5.5, Math.min(20, Math.sqrt(d.N) * 0.45));
+    const tier = getTier(d.rank);
+    const isSel = d.short === selectedShort;
+    const off = (labelOffsets[scatterView] && labelOffsets[scatterView][d.short]) || [8, 4];
+    const anchor = off[0] < 0 ? 'end' : 'start';
+    bubblesSvg += `
+      <g style="cursor:pointer" onclick="selectJournal('${d.short}')">
+        <circle cx="${cx}" cy="${cy}" r="${isSel ? r + 3 : r}"
+          fill="${tier.color}" fill-opacity="${isSel ? 0.92 : 0.68}"
+          stroke="${isSel ? 'var(--fg)' : tier.color}" stroke-width="${isSel ? 2.5 : 1.2}"/>
+        <text x="${cx + off[0]}" y="${cy + off[1]}" text-anchor="${anchor}"
+          fill="${isSel ? 'var(--fg)' : 'var(--muted)'}" font-weight="${isSel ? '700' : '500'}">${d.short}</text>
+      </g>`;
+  }
+  svg.innerHTML = gridSvg + extraSvg + bubblesSvg;
+}
+
+function sortTable(key) {
+  if (sortKey === key) sortAsc = !sortAsc;
+  else {
+    sortKey = key;
+    sortAsc = (key === 'rank' || key === 'max_h_median' || key === 'pct_max_ge30' || key === 'repeat_rate');
+  }
+  renderTable();
+}
+
+function renderTable() {
+  const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  const grp = document.getElementById('group-filter').value;
+  const tierF = document.getElementById('tier-filter').value;
+  const keys = ['rank','nfi_score','N','pct_max_le5','cnt_max_le5','pct_max_le10','pct_max_ge30','max_h_median','repeat_rate','pct_pure_novice5','pct_first_le5','carry_gap','cn_pct'];
+  keys.forEach(k => {
+    const el = document.getElementById('sort-' + k);
+    if (el) el.textContent = (k === sortKey) ? (sortAsc ? '↑' : '↓') : '';
+  });
+
+  const rows = DATA.filter(d => {
+    if (grp !== 'ALL' && d.group !== grp) return false;
+    if (tierF !== 'ALL' && getTier(d.rank).code !== tierF) return false;
+    if (q && !(d.short.toLowerCase().includes(q) || d.name.toLowerCase().includes(q))) return false;
+    return true;
+  }).sort((a, b) => sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
+
+  document.getElementById('table-body').innerHTML = rows.map(d => {
+    const tier = getTier(d.rank);
+    const p5 = d.pct_max_le5;
+    const p6_10 = Math.max(0, +(d.pct_max_le10 - d.pct_max_le5).toFixed(1));
+    const p30 = d.pct_max_ge30;
+    const p11_29 = Math.max(0, +(100 - d.pct_max_le10 - d.pct_max_ge30).toFixed(1));
+    return `
+      <tr onclick="selectJournal('${d.short}'); switchTab('quadrant');">
+        <td class="mono font-bold" style="color:${tier.color}">#${d.rank}</td>
+        <td style="min-width:170px;">
+          <div class="font-semibold">${d.short}${d.short === 'ET&S' ? ' *' : ''}</div>
+          <div class="text-xs muted truncate" style="max-width:220px;" title="${d.name}">${d.name}</div>
+        </td>
+        <td class="tr mono font-bold" style="color:${tier.color}">${d.nfi_score.toFixed(1)}</td>
+        <td class="tr mono">${d.N}</td>
+        <td class="tr mono font-semibold">${d.pct_max_le5.toFixed(1)}%</td>
+        <td class="tr mono">${d.cnt_max_le5}</td>
+        <td class="tr mono">${d.pct_max_le10.toFixed(1)}%</td>
+        <td class="tr mono">${d.pct_max_ge30.toFixed(1)}%</td>
+        <td class="tr mono">${d.max_h_median.toFixed(1)}</td>
+        <td class="tr mono">${d.repeat_rate.toFixed(1)}%</td>
+        <td class="tr mono">${d.pct_pure_novice5.toFixed(1)}%</td>
+        <td class="tr mono">${d.pct_first_le5.toFixed(1)}%</td>
+        <td class="tr mono">+${d.carry_gap.toFixed(1)}</td>
+        <td class="tr mono">${d.cn_pct.toFixed(1)}%</td>
+        <td>
+          <div class="stack-bar" style="width:96px; height:9px;">
+            <div style="width:${p5}%; background:var(--success)"></div>
+            <div style="width:${p6_10}%; background:var(--chart-1)"></div>
+            <div style="width:${p11_29}%; background:var(--warning)"></div>
+            <div style="width:${p30}%; background:var(--error)"></div>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function normVec(vals, invert = false) {
+  const mn = Math.min(...vals), mx = Math.max(...vals);
+  return vals.map(v => {
+    const z = mx === mn ? 50 : ((v - mn) / (mx - mn)) * 100;
+    return invert ? 100 - z : z;
+  });
+}
+function spearman(x, y) {
+  const rank = arr => {
+    const s = arr.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+    const r = new Array(arr.length);
+    for (let i = 0; i < s.length;) {
+      let j = i;
+      while (j + 1 < s.length && s[j + 1].v === s[i].v) j++;
+      const avg = (i + j) / 2 + 1;
+      for (let k = i; k <= j; k++) r[s[k].i] = avg;
+      i = j + 1;
+    }
+    return r;
+  };
+  const rx = rank(x), ry = rank(y);
+  const mx = rx.reduce((a, b) => a + b, 0) / rx.length;
+  const my = ry.reduce((a, b) => a + b, 0) / ry.length;
+  let num = 0, dx = 0, dy = 0;
+  for (let i = 0; i < rx.length; i++) {
+    num += (rx[i] - mx) * (ry[i] - my);
+    dx += (rx[i] - mx) ** 2;
+    dy += (ry[i] - my) ** 2;
+  }
+  return num / Math.sqrt(dx * dy);
+}
+
+const N_LE5 = normVec(DATA.map(d => d.pct_max_le5), false);
+const N_LE10 = normVec(DATA.map(d => d.pct_max_le10), false);
+const N_NO30 = normVec(DATA.map(d => d.pct_max_ge30), true);
+const N_FRESH = normVec(DATA.map(d => d.fresh_team_rate), false);
+const N_MED = normVec(DATA.map(d => d.max_h_median), true);
+
+function applyPreset(a, b, c, d, e) {
+  document.getElementById('w-le5').value = a;
+  document.getElementById('w-le10').value = b;
+  document.getElementById('w-no30').value = c;
+  document.getElementById('w-fresh').value = d;
+  document.getElementById('w-med').value = e;
+  updateSandbox();
+}
+
+function updateSandbox() {
+  const w1 = +document.getElementById('w-le5').value;
+  const w2 = +document.getElementById('w-le10').value;
+  const w3 = +document.getElementById('w-no30').value;
+  const w4 = +document.getElementById('w-fresh').value;
+  const w5 = +document.getElementById('w-med').value;
+  const sum = w1 + w2 + w3 + w4 + w5 || 1;
+  document.getElementById('w-le5-val').textContent = Math.round(w1 / sum * 100) + '%';
+  document.getElementById('w-le10-val').textContent = Math.round(w2 / sum * 100) + '%';
+  document.getElementById('w-no30-val').textContent = Math.round(w3 / sum * 100) + '%';
+  document.getElementById('w-fresh-val').textContent = Math.round(w4 / sum * 100) + '%';
+  document.getElementById('w-med-val').textContent = Math.round(w5 / sum * 100) + '%';
+
+  const scored = DATA.map((d, i) => ({
+    ...d,
+    sim: (w1 * N_LE5[i] + w2 * N_LE10[i] + w3 * N_NO30[i] + w4 * N_FRESH[i] + w5 * N_MED[i]) / sum
+  }));
+  const rho = spearman(DATA.map(d => d.nfi_score), scored.map(d => d.sim));
+  document.getElementById('sandbox-rho').textContent = rho.toFixed(3);
+  scored.sort((a, b) => b.sim - a.sim);
+
+  document.getElementById('sandbox-bars').innerHTML = scored.map((d, idx) => {
+    const newRank = idx + 1;
+    const diff = d.rank - newRank;
+    const diffText = diff === 0 ? '—' : (diff > 0 ? '↑' + diff : '↓' + Math.abs(diff));
+    const diffColor = diff > 0 ? 'var(--success)' : (diff < 0 ? 'var(--error)' : 'var(--muted)');
+    const tier = getTier(newRank);
+    return `
+      <div class="bar-row">
+        <span class="mono font-bold tr" style="width:28px; color:${tier.color}">#${newRank}</span>
+        <span class="font-semibold truncate" style="width:68px;">${d.short}</span>
+        <div class="bar-bg"><div style="height:100%; width:${Math.max(2, d.sim).toFixed(1)}%; background:${tier.color}; opacity:0.85;"></div></div>
+        <span class="mono tr" style="width:38px;">${d.sim.toFixed(1)}</span>
+        <span class="mono tr" style="width:32px; color:${diffColor}">${diffText}</span>
+      </div>`;
+  }).join('');
+}
+
+document.getElementById('detail-select').innerHTML = DATA.map(d => `<option value="${d.short}">#${d.rank} ${d.short} (${d.nfi_score})</option>`).join('');
+renderDetailCard();
+renderScatter();
+</script>
+</body>
+</html>
