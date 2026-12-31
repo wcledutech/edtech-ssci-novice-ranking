@@ -90,8 +90,10 @@
       display: inline-flex; align-items: center; gap: 6px;
       font-size: 12px; font-weight: 500; padding: 6px 12px; border-radius: 8px;
       background: var(--secondary); color: var(--fg); border: 1px solid var(--border);
-      cursor: pointer; white-space: nowrap;
+      cursor: pointer; white-space: nowrap; text-decoration: none;
+      font-family: inherit; line-height: inherit;
     }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .theme-btn:hover { border-color: var(--primary); }
 
     /* KPI grid */
@@ -215,13 +217,19 @@
     <!-- Header -->
     <header class="card p-5">
       <div class="header-top">
-        <div style="min-width:0; flex:1;">
+        <div style="min-width:0; flex:1 1 380px;">
           <h1 class="h1">教育技术学 27 本 SSCI 期刊：作者团队 h 指数与新手友好度实证排序</h1>
           <p class="text-sm muted" style="margin-top:6px;">
             复现并拓展“团队最高 h 指数 + 熟人复发率”分析框架，覆盖 8,106 篇有效论文、38,428 篇历史档案与 17,593 位作者（h 指数匹配率 100%）。
           </p>
         </div>
-        <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">切换浅色主题</button>
+        <div class="header-actions">
+          <a class="theme-btn" href="https://wcledutech.github.io/" target="_blank" rel="noopener">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.7-4 3.7-6 7.5-6s6.8 2 7.5 6"/></svg>
+            网页创作者主页
+          </a>
+          <button id="theme-toggle" class="theme-btn" onclick="toggleTheme()">切换浅色主题</button>
+        </div>
       </div>
 
       <div class="kpi-grid">
